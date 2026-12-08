@@ -1,0 +1,7 @@
+# every hidden file and folder except this one
+.*
+!.gitignore
+node_modules/
+*.db
+*.tgz
+*.log

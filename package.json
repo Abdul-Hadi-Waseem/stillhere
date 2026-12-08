@@ -1,0 +1,47 @@
+{
+  "name": "stillhere",
+  "version": "1.4.0",
+  "description": "Asks \"Still here?\" before your Mac counts you as idle. Menu bar item, Claude Code status line, works with any tracker.",
+  "keywords": [
+    "idle",
+    "idle-time",
+    "reminder",
+    "time-tracking",
+    "employee-monitoring",
+    "productivity",
+    "menu-bar",
+    "claude-code",
+    "statusline",
+    "macos",
+    "cli"
+  ],
+  "license": "MIT",
+  "author": "Abdul Hadi Waseem (https://github.com/Abdul-Hadi-Waseem)",
+  "homepage": "https://github.com/Abdul-Hadi-Waseem/stillhere#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Abdul-Hadi-Waseem/stillhere.git"
+  },
+  "bugs": {
+    "url": "https://github.com/Abdul-Hadi-Waseem/stillhere/issues"
+  },
+  "type": "module",
+  "bin": {
+    "stillhere": "src/cli.js"
+  },
+  "files": [
+    "src",
+    "files",
+    "mac"
+  ],
+  "os": [
+    "darwin"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "test": "node --test \"test/*.test.js\"",
+    "build:app": "scripts/build-app.sh"
+  }
+}
