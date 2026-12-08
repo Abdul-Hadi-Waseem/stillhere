@@ -61,6 +61,7 @@ struct Card: View {
       HStack(alignment: .top) {
         amount(duration(now.day.active), "active · \(now.percent)", .active)
         amount(duration(now.day.idle), "idle", .soon)
+        if let away = now.awayText { amount(away, "away", .urgent) }
       }
       SplitBar(share: now.share)
       VStack(alignment: .leading, spacing: 5) {

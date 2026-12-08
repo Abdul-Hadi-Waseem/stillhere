@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { spawn, spawnSync } from 'node:child_process';
-import { existsSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { after, test } from 'node:test';
 import { setTimeout as sleep } from 'node:timers/promises';
@@ -54,6 +54,28 @@ test('the line drops parts instead of wrapping', async () => {
   assert.equal(line(5, 38), 'StillHere │ 80% active │ 🔔 popup on');
   assert.equal(line(5, 10), '80% active │ 🔔 popup on');
   assert.equal(line(90, 50), 'StillHere │ Editor │ ⏳ idle in 1:30 │ 🔔 popup on');
+});
+
+test('active, idle and away: lid closed, short wake-ups, lock and shutdown', async () => {
+  const { dir, env, line, run } = await installed();   // idle limit 180 s, 3600 s active and 900 s idle so far, in a file without "away"
+  const replay = (...lines) => spawnSync(program(dir), ['replay'], { encoding: 'utf8', env, input: lines.join('\n') }).stdout.trim();
+  assert.equal(replay('1 0 5 0'), 'active 3601 idle 900 away 0 here');
+  assert.equal(replay('1 0 200 0'), 'active 3600 idle 901 away 0 here');
+  assert.equal(replay('1 1800 50 0'), 'active 3600 idle 900 away 1801 away', 'lid closed for 30 minutes');
+  assert.equal(replay('1 900 50 0', '20 0 70 0', '1 900 160 0'), 'active 3600 idle 900 away 1822 away', 'waking itself is not idle and not active');
+  assert.equal(replay('1 1800 50 0', '1 0 1 0', '1 0 1 0'), 'active 3601 idle 900 away 1802 here', 'back when something is touched');
+  assert.equal(replay('60 0 90 1', '1 1800 100 1', '1 0 150 0', '1 0 151 0'), 'active 3601 idle 900 away 1862 here', 'back when unlocked, also with a fingerprint');
+  const now = Math.floor(Date.now() / 1000);
+  const today = JSON.parse(readFileSync(join(dir, 'today.json'), 'utf8'));
+  const save = (more) => writeFileSync(join(dir, 'today.json'), JSON.stringify({ ...today, ...more }));
+  save({ seen: now - 3600 });
+  assert.equal(replay(`${now} ${now - 60}`), 'active 3600 idle 900 away 3600 here', 'shut down for an hour');
+  assert.equal(replay(`${now} ${now - 7200}`), 'active 3600 idle 900 away 0 here', 'only the app was stopped');
+  save({ active: 0, idle: 0 });
+  assert.equal(replay('1 28800 50 0'), 'active 0 idle 0 away 0 away', 'the night does not count');
+  save({ away: 3900 });
+  assert.equal(line(5), 'StillHere │ app in front: Editor │ ▰▰▰▰▰▰▰▰▱▱ 80% active (1h00m), 15m idle, 1h05m away │ 🔔 popup on');
+  assert.match(run(5, ['status']), /1h00m active · 15m idle · 1h05m away/);
 });
 
 test('the popup comes 25 s before the limit, and not while off', async () => {

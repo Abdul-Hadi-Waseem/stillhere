@@ -16,6 +16,8 @@ struct Day: Codable {
   var date = Day.today()
   var active = 0.0, idle = 0.0   // seconds
   var keys = 0, clicks = 0
+  var away: Double?    // seconds; missing in files from before 1.4.1, so it must stay optional
+  var seen: Double?    // the last save (seconds since 1970), to find out how long the Mac was shut down
   var since: Double?   // when counting began, on the first day only (seconds since 1970)
   static func today() -> String {
     let d = Calendar.current.dateComponents([.year, .month, .day], from: Date())

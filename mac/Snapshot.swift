@@ -111,6 +111,7 @@ extension Snapshot {
       return (withBar ? dayBar + [space] : [])
         + [Part(text: "\(percent) active", style: .green), Part(text: " (\(duration(day.active))), ", style: .gray),
            Part(text: "\(duration(day.idle)) idle", style: day.idle >= 60 ? .amber : .gray)]
+        + (awayText.map { [Part(text: ", ", style: .gray), Part(text: "\($0) away", style: .red)] } ?? [])
     }
     let activeOnly = [Part(text: "\(percent) active", style: .green)]
 
@@ -145,7 +146,9 @@ extension Snapshot {
   }
   var keyboardText: String? { tracker.map { $0.listens ? "⚠ Listening to your keyboard" : "Keyboard: not listening right now" } }
   var sinceText: String { day.since.map { " since \(time(Date(timeIntervalSince1970: $0)))" } ?? "" }
-  var todayText: String { "\(duration(day.active)) active · \(duration(day.idle)) idle\(sinceText)" }
+  /// nil until there is a minute of it.
+  var awayText: String? { day.away.flatMap { $0 >= 60 ? duration($0) : nil } }
+  var todayText: String { "\(duration(day.active)) active · \(duration(day.idle)) idle\(awayText.map { " · \($0) away" } ?? "")\(sinceText)" }
   var inputText: String { "\(number(day.keys)) keys · \(number(day.clicks)) clicks" }
 
   /// The view for `stillhere status`.

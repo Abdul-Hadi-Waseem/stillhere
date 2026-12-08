@@ -79,6 +79,15 @@ It cannot see what a tracker really recorded or sent, and it does not block anyt
 stillhere measures active time, idle time, keys and clicks **itself**, from when you install it. They show the kind of
 activity a tracker can see. **They are not what your tracker recorded or sent**, and they will not match its numbers exactly.
 
+| | |
+|---|---|
+| **Active** | You used the keyboard or mouse within your idle time |
+| **Idle** | The Mac was on and unlocked, but nobody touched it for longer than that |
+| **Away** | The screen was locked, the lid was closed, or the Mac was asleep or shut down |
+
+Away counts from your first activity of the day, so the night is not in it. The percentage compares active with idle only. Your
+tracker may count these times differently.
+
 "Running" means the tracker's program is running. It can be running and still be paused.
 
 ## Your privacy
