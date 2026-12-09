@@ -2,7 +2,7 @@ import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, write
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { addStatusLine, removeStatusLine, statusLineState } from './claude.js';
-import { VERSION, usesMenuBar, usesStatusLine } from './constants.js';
+import { VERSION, usesStatusLine } from './constants.js';
 import * as mac from './mac.js';
 
 const SOURCE = fileURLToPath(new URL('../files/', import.meta.url));
@@ -22,7 +22,7 @@ export async function install({ tracker, limit, sound, use }, { dir, settingsFil
     rmSync(join(dir, name), { recursive: true, force: true });
     cpSync(join(SOURCE, name), join(dir, name), { recursive: true });
   }
-  const config = { limit, sound, tracker: tracker ? { name: tracker.name, app: tracker.app } : undefined, menuBar: usesMenuBar(use), use, version: VERSION };
+  const config = { limit, sound, tracker: tracker ? { name: tracker.name, app: tracker.app } : undefined, use, version: VERSION };
   writeFileSync(join(dir, 'config.json'), JSON.stringify(config), { mode: 0o600 });
   await system.startApp(dir);
   if (usesStatusLine(use)) addStatusLine(settingsFile, dir);

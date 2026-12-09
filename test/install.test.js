@@ -3,7 +3,7 @@ import { existsSync, lstatSync, mkdirSync, readFileSync, renameSync, symlinkSync
 import { join } from 'node:path';
 import { test } from 'node:test';
 import { findClaude, statusLineState } from '../src/claude.js';
-import { install, readConfig, uninstall } from '../src/install.js';
+import { install, uninstall } from '../src/install.js';
 import { parseLimit, parseOff } from '../src/times.js';
 import { findTrackers, parseTracker } from '../src/trackers.js';
 import { ANSWERS, fakeApps, fakeHome, fakeSystem } from './helpers.js';
@@ -59,12 +59,12 @@ test('where Claude is used decides what is added, also when it changes later', a
   writeFileSync(settingsFile, '{}');
   const added = async (use) => {
     await install({ ...ANSWERS, use }, { dir, settingsFile, system });
-    return { statusLine: 'statusLine' in JSON.parse(read(settingsFile)), menuBar: readConfig(dir).menuBar };
+    return 'statusLine' in JSON.parse(read(settingsFile));
   };
-  assert.deepEqual(await added('terminal'), { statusLine: true, menuBar: false });
-  assert.deepEqual(await added('desktop'), { statusLine: false, menuBar: true });
-  assert.deepEqual(await added('both'), { statusLine: true, menuBar: true });
-  assert.deepEqual(await added('none'), { statusLine: false, menuBar: true });
+  assert.equal(await added('terminal'), true);
+  assert.equal(await added('desktop'), false);
+  assert.equal(await added('both'), true);
+  assert.equal(await added('none'), false);
 });
 
 test('someone who does not use the terminal is not stopped by broken Claude Code settings', async () => {

@@ -105,7 +105,7 @@ test('with a tracker, the popup works only while the tracker runs', async () => 
   await until(() => asks(155) === 'yes');
   assert.match(line(5), /^StillHere │ ● Acme on │ app in front: Editor/);
   assert.match(line(5, 60), /^StillHere │ ● Acme on │ Editor/);
-  writeFileSync(join(dir, 'config.json'), JSON.stringify({ limit: 180, sound: 'off', menuBar: false, tracker: { name: 'Acme Employee Watcher', app } }));
+  writeFileSync(join(dir, 'config.json'), JSON.stringify({ limit: 180, sound: 'off', tracker: { name: 'Acme Employee Watcher', app } }));
   assert.match(line(5), /^StillHere │ ● Acme Employee Watcher on │ app in front: Editor/);
   assert.match(line(5, 62), /^StillHere │ ● tracker on │ Editor/);
   assert.match(run(5, ['status']), /Keyboard: not listening right now/);

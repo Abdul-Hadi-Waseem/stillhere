@@ -1,6 +1,6 @@
 {
   "name": "stillhere",
-  "version": "1.4.1",
+  "version": "1.5.0",
   "description": "Asks \"Still here?\" before your Mac counts you as idle. Menu bar item, Claude Code status line, works with any tracker.",
   "keywords": [
     "idle",

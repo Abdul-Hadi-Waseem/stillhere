@@ -8,7 +8,6 @@ struct Config: Codable {
   var limit = 120            // seconds without input until you count as idle
   var sound = "speakers"     // speakers, normal or off
   var tracker: Tracker?
-  var menuBar = true
   var use: String?, version: String?   // only for the installer, kept when the menu saves
 }
 

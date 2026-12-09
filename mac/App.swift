@@ -86,7 +86,6 @@ final class App: NSObject, NSApplicationDelegate, NSMenuDelegate {
   // MARK: menu bar
 
   private func showMenuBar(_ now: Snapshot) {
-    guard config.menuBar else { item = nil; shown = ""; return }
     if item == nil {
       item = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
       item?.button?.imagePosition = .imageLeading
@@ -128,14 +127,14 @@ final class App: NSObject, NSApplicationDelegate, NSMenuDelegate {
     if now.tracker?.listens == true, let text = now.keyboardText { menu.addItem(info(text)) }
     if config.tracker != nil { menu.addItem(whatItSees(now)) }
     if let end = now.offUntil {
-      menu.addItem(action("Turn popup on" + (end == .distantFuture ? "" : " (off until \(time(end)))"), symbol: "bell") { Store.turnOn() })
+      menu.addItem(action("Resume popup" + (end == .distantFuture ? "" : " (stopped until \(time(end)))"), symbol: "play.fill") { Store.turnOn() })
     } else {
       let tomorrow = Calendar.current.startOfDay(for: Date()).addingTimeInterval(26 * 3600)
-      menu.addItem(submenu("Turn popup off", "bell.slash", [
-        action("For 1 hour") { Store.turnOff(until: Date().addingTimeInterval(3600)) },
-        action("For 3 hours") { Store.turnOff(until: Date().addingTimeInterval(3 * 3600)) },
+      menu.addItem(action("Stop popup", symbol: "pause.fill") { Store.turnOff(until: nil) })
+      menu.addItem(submenu("Stop for…", "bell.slash", [
+        action("1 hour") { Store.turnOff(until: Date().addingTimeInterval(3600)) },
+        action("3 hours") { Store.turnOff(until: Date().addingTimeInterval(3 * 3600)) },
         action("Until tomorrow") { Store.turnOff(until: Calendar.current.startOfDay(for: tomorrow)) },
-        action("Until I turn it on") { Store.turnOff(until: nil) },
       ]))
     }
     let limits = Set([120, 180, 300, 600, 1200, config.limit]).sorted()

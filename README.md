@@ -26,12 +26,10 @@ stillhere
 
 | Answer | You get |
 |---|---|
-| In the terminal | A line in the Claude Code status line. If you have a status line, it stays and this goes below it. |
-| Claude Desktop | A menu bar item |
-| Both | Both |
-| I don't use Claude | A menu bar item |
+| In the terminal or Both | A line in the Claude Code status line. If you have a status line, it stays and this goes below it. |
+| Claude Desktop or I don't use Claude | Nothing extra |
 
-Everyone gets the popup. stillhere runs in the background and starts again when you log in.
+Everyone gets the popup and a menu bar item with **Stop** and **Resume**. stillhere runs in the background and starts again when you log in.
 
 ## What you see
 
@@ -49,7 +47,7 @@ The menu bar item shows today's active time, or a countdown when idle is near. I
 
 - today's active and idle time, keys and clicks
 - **What can my tracker see?**
-- turn the popup off for 1 hour, 3 hours, until tomorrow, or until you turn it on
+- **Stop popup** until you resume it, or stop it for 1 hour, 3 hours or until tomorrow; **Resume popup** turns it back on
 - change the idle time and sound
 
 ## One command

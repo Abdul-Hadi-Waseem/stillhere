@@ -9,10 +9,9 @@ export const APP_NAME = 'StillHere.app';
 export const LAUNCH_LABEL = 'stillhere.app';
 
 export const Sound = { Speakers: 'speakers', Normal: 'normal', Off: 'off' };
-/** Where someone uses Claude. The terminal gets a status line, Claude Desktop (or no Claude) the menu bar item. */
+/** Where someone uses Claude. The terminal gets a status line. Everyone gets the menu bar item. */
 export const Use = { Terminal: 'terminal', Desktop: 'desktop', Both: 'both', None: 'none' };
 export const usesStatusLine = (use) => use === Use.Terminal || use === Use.Both;
-export const usesMenuBar = (use) => use !== Use.Terminal;
 
 export const DEFAULTS = { limit: 120, sound: Sound.Speakers };
 /** Seconds. The popup comes 25 s before the limit, so a shorter limit would nag all the time. */
@@ -37,4 +36,4 @@ Answers for setup, to skip the questions:
   --tracker <app>       a tracker's name or app, like Hubstaff, or none
   --limit <time>        when you are counted as idle, like 90s, 3m or 3 (minutes)
   --sound <where>       speakers (laptop speakers, even when muted), normal or off
-  --claude <where>      terminal (status line), desktop (menu bar), both or none (menu bar)`;
+  --claude <where>      terminal or both add the Claude Code status line; desktop or none just the menu bar item`;

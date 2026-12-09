@@ -5,7 +5,7 @@ import { join } from 'node:path';
 import { parseArgs } from 'node:util';
 import { Cancelled, choose, paint } from './ask.js';
 import { findClaude, previewStatusLine, statusLineState } from './claude.js';
-import { DEFAULTS, ExitCode, HELP, INSTALL_DIR as dir, REPO, Sound, Use, VERSION, usesMenuBar, usesStatusLine } from './constants.js';
+import { DEFAULTS, ExitCode, HELP, INSTALL_DIR as dir, REPO, Sound, Use, VERSION, usesStatusLine } from './constants.js';
 import { install, readConfig, uninstall } from './install.js';
 import { appRunning, program } from './mac.js';
 import { askSetup } from './setup.js';
@@ -54,7 +54,7 @@ async function runSetup(flags) {
   console.log('');
   if (!appRunning(dir)) throw new Error('Stillhere did not start. Run stillhere again, or stillhere uninstall to undo.');
   ok(`Running in the background, also after a restart. Idle time: ${formatLimit(answers.limit)}`);
-  if (usesMenuBar(answers.use)) ok('Menu bar item added. Look at the top right of your screen.');
+  ok('Menu bar item added at the top right of your screen. Stop and resume the popup from there.');
   if (usesStatusLine(answers.use)) {
     const now = statusLineState(claude.settingsFile, dir);
     if (!now.ours) throw new Error('The Claude Code status line was not saved. Run stillhere again.');

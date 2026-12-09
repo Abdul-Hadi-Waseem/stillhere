@@ -10,9 +10,9 @@ const SOUNDS = [
 ];
 const USES = [
   { value: Use.Terminal, label: 'In the terminal (adds a Claude Code status line)' },
-  { value: Use.Desktop, label: 'Claude Desktop (adds a menu bar item)' },
-  { value: Use.Both, label: 'Both (adds both)' },
-  { value: Use.None, label: 'I don’t use Claude (adds a menu bar item)' },
+  { value: Use.Desktop, label: 'Claude Desktop' },
+  { value: Use.Both, label: 'Both (adds a Claude Code status line)' },
+  { value: Use.None, label: 'I don’t use Claude' },
 ];
 const OTHER = Symbol('another tracker');
 
