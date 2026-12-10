@@ -6,7 +6,7 @@ import { setTimeout as sleep } from 'node:timers/promises';
 import { APP_NAME, LAUNCH_LABEL } from './constants.js';
 
 const LSREGISTER = '/System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister';
-const job = `gui/${process.getuid()}/${LAUNCH_LABEL}`;
+const job = () => `gui/${process.getuid()}/${LAUNCH_LABEL}`;
 const plistFile = join(homedir(), 'Library/LaunchAgents', `${LAUNCH_LABEL}.plist`);
 const xml = (text) => text.replaceAll('&', '&amp;').replaceAll('<', '&lt;');
 export const program = (dir) => join(dir, APP_NAME, 'Contents/MacOS/StillHere');
@@ -28,8 +28,8 @@ function appPids(dir) {
 export const appRunning = (dir) => appPids(dir).length > 0;
 
 export async function stopApp(dir) {
-  attempt('/bin/launchctl', 'bootout', job);
-  for (let i = 0; i < 25 && attempt('/bin/launchctl', 'print', job) !== null; i++) await sleep(200);   // bootout returns before the job is gone
+  attempt('/bin/launchctl', 'bootout', job());
+  for (let i = 0; i < 25 && attempt('/bin/launchctl', 'print', job()) !== null; i++) await sleep(200);   // bootout returns before the job is gone
   rmSync(plistFile, { force: true });
   for (const pid of appPids(dir)) {
     try {

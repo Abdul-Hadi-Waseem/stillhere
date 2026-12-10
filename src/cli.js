@@ -7,11 +7,13 @@ import { Cancelled, choose, paint } from './ask.js';
 import { findClaude, previewStatusLine, statusLineState } from './claude.js';
 import { DEFAULTS, ExitCode, HELP, INSTALL_DIR as dir, REPO, Sound, Use, VERSION, usesStatusLine } from './constants.js';
 import { install, readConfig, uninstall } from './install.js';
-import { appRunning, program } from './mac.js';
 import { askSetup } from './setup.js';
+import system from './system.js';
 import { formatLimit, parseLimit, parseOff } from './times.js';
 import { findTrackers, parseTracker } from './trackers.js';
 
+const { appRunning, program } = system;
+const onWindows = process.platform === 'win32';
 const ok = (text) => console.log(`  ${paint('green', '✔')} ${text}`);
 const note = (text) => console.log(`  ${paint('yellow', '!')} ${text}`);
 
@@ -43,7 +45,9 @@ async function runSetup(flags) {
   console.log(`\n  ${paint('bold', 'Stillhere')} ${paint('dim', 'asks "Still here?" before you are counted as idle. Enter keeps the default.')}\n`);
   let answers;
   if (process.stdin.isTTY && process.stdout.isTTY) {
-    answers = await askSetup({ input: process.stdin, output: process.stdout }, { flags, current, trackers: findTrackers(), claude });
+    if (onWindows && flags.tracker === undefined) console.log(`  ${paint('dim', 'Looking for trackers on this PC…')}`);
+    const trackers = flags.tracker === undefined ? findTrackers() : [];
+    answers = await askSetup({ input: process.stdin, output: process.stdout }, { flags, current, trackers, claude });
   } else {
     // No one to ask: never change Claude Code's settings unless told to.
     answers = { tracker: null, use: Use.None, sound: DEFAULTS.sound, ...current, ...flags };
@@ -54,14 +58,16 @@ async function runSetup(flags) {
   console.log('');
   if (!appRunning(dir)) throw new Error('Stillhere did not start. Run stillhere again, or stillhere uninstall to undo.');
   ok(`Running in the background, also after a restart. Idle time: ${formatLimit(answers.limit)}`);
-  ok('Menu bar item added at the top right of your screen. Stop and resume the popup from there.');
+  ok(onWindows
+    ? 'Icon added to the system tray at the bottom right (it may be under the ^ arrow). Stop and resume the popup from there.'
+    : 'Menu bar item added at the top right of your screen. Stop and resume the popup from there.');
   if (usesStatusLine(answers.use)) {
     const now = statusLineState(claude.settingsFile, dir);
     if (!now.ours) throw new Error('The Claude Code status line was not saved. Run stillhere again.');
     if (now.hidden) note('Status line added, but "disableAllHooks" is on in your Claude Code settings, which hides status lines.');
     else ok('Claude Code status line updated. Open sessions show it by themselves:');
     console.log(`\n      ${previewStatusLine(dir)}\n`);
-    console.log(`  ${paint('dim', 'Cmd+click ☰ menu or the bell in that line. (Not in the macOS Terminal app: type stillhere there.)')}`);
+    console.log(`  ${paint('dim', onWindows ? 'Ctrl+click ☰ menu or the bell in that line.' : 'Cmd+click ☰ menu or the bell in that line. (Not in the macOS Terminal app: type stillhere there.)')}`);
   }
   console.log(`  ${paint('dim', 'To see your day or change anything later, just type: stillhere')}`);
   console.log(`\n  Made with ❤️  by Abdul Hadi Waseem. ${paint('dim', `If it helps you, a star means a lot: ${REPO}`)}\n`);
@@ -74,7 +80,9 @@ function needSetup() {
 /** Prints what the Mac program says, in colour only when someone is looking. */
 function show(view) {
   needSetup();
-  const { status } = spawnSync(program(dir), [view, ...(process.stdout.isTTY && !process.env.NO_COLOR ? ['--color'] : [])], { stdio: 'inherit' });
+  const { status } = spawnSync(program(dir), [view, ...(process.stdout.isTTY && !process.env.NO_COLOR ? ['--color'] : [])], {
+    stdio: 'inherit', env: { ...process.env, STILLHERE_DIR: dir },
+  });
   if (status !== 0) throw new Error('Could not read the status. Run stillhere again to repair it.');
 }
 
@@ -123,7 +131,7 @@ async function main() {
   });
   if (values.help) return console.log(HELP);
   if (values.version) return console.log(VERSION);
-  if (process.platform !== 'darwin') throw new Error('stillhere works on macOS only.');
+  if (!['darwin', 'win32'].includes(process.platform)) throw new Error('stillhere works on macOS and Windows only.');
   if (rest.length > (command === 'off' ? 1 : 0)) throw new UsageError(`Unexpected: ${rest.join(' ')}`);
 
   switch (command) {

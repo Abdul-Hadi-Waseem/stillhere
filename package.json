@@ -1,7 +1,7 @@
 {
   "name": "stillhere",
   "version": "1.5.0",
-  "description": "Asks \"Still here?\" before your Mac counts you as idle. Menu bar item, Claude Code status line, works with any tracker.",
+  "description": "Asks \"Still here?\" before your computer counts you as idle. Menu bar or tray item, Claude Code status line, works with any tracker.",
   "keywords": [
     "idle",
     "idle-time",
@@ -13,6 +13,7 @@
     "claude-code",
     "statusline",
     "macos",
+    "windows",
     "cli"
   ],
   "license": "MIT",
@@ -32,16 +33,21 @@
   "files": [
     "src",
     "files",
-    "mac"
+    "files-win",
+    "mac",
+    "win"
   ],
   "os": [
-    "darwin"
+    "darwin",
+    "win32"
   ],
   "engines": {
     "node": ">=20"
   },
   "scripts": {
+    "prepack": "node scripts/check-pack.js",
     "test": "node --test \"test/*.test.js\"",
-    "build:app": "scripts/build-app.sh"
+    "build:app": "scripts/build-app.sh",
+    "build:win": "node scripts/build-win.js"
   }
 }

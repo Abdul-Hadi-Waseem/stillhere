@@ -35,5 +35,5 @@ You don't need the rest, but they are there:
 Answers for setup, to skip the questions:
   --tracker <app>       a tracker's name or app, like Hubstaff, or none
   --limit <time>        when you are counted as idle, like 90s, 3m or 3 (minutes)
-  --sound <where>       speakers (laptop speakers, even when muted), normal or off
+  --sound <where>       speakers (even when muted; on a Mac the laptop speakers), normal or off
   --claude <where>      terminal or both add the Claude Code status line; desktop or none just the menu bar item`;
