@@ -4,7 +4,7 @@ import { formatLimit, parseLimit } from './times.js';
 import { TRACKERS, parseTracker } from './trackers.js';
 
 const SOUNDS = [
-  { value: Sound.Speakers, label: 'Laptop speakers, even when muted' },
+  { value: Sound.Speakers, label: process.platform === 'win32' ? 'Speakers, even when muted' : 'Laptop speakers, even when muted' },
   { value: Sound.Normal, label: 'Wherever sound plays now' },
   { value: Sound.Off, label: 'No sound, just the popup' },
 ];
@@ -15,13 +15,14 @@ const USES = [
   { value: Use.None, label: 'I don’t use Claude' },
 ];
 const OTHER = Symbol('another tracker');
+const COMPUTER = process.platform === 'win32' ? 'PC' : 'Mac';
 
 async function askTracker(io, found, current) {
-  const choices = found.map((t) => ({ value: t, label: t.known ? `${t.name} (found on this Mac)` : t.name }));
+  const choices = found.map((t) => ({ value: t, label: t.known ? `${t.name} (found on this ${COMPUTER})` : t.name }));
   choices.push({ value: OTHER, label: 'Another tracker' }, { value: null, label: 'No tracker, just remind me' });
   let preferred = current ? choices.findIndex((c) => (c.value?.name ?? null) === (current.tracker?.name ?? null)) : -1;
   if (preferred < 0) preferred = found[0]?.known ? 0 : choices.length - 1;
-  const picked = await choose(io, 'Which tracker is on this Mac?', choices, preferred);
+  const picked = await choose(io, `Which tracker is on this ${COMPUTER}?`, choices, preferred);
   if (picked !== OTHER) return picked;
   return choose(io, 'Which one?', TRACKERS.map((t) => ({ value: parseTracker(t.name), label: t.name })), 0, parseTracker);
 }

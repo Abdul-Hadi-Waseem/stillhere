@@ -33,7 +33,7 @@ test('Enter four times, nothing found: no tracker, 2 minutes, both Claudes', asy
 test('a known tracker is offered first, with its usual idle time', async () => {
   const { answers, text } = await answer([ENTER, ENTER, ENTER, ENTER], { trackers: [HUBSTAFF, ACME] });
   assert.deepEqual(answers, { tracker: HUBSTAFF, limit: 300, sound: 'speakers', use: 'both' });
-  assert.match(text, /Hubstaff \(found on this Mac\)/);
+  assert.match(text, process.platform === 'win32' ? /Which tracker is on this PC\?[^]*Hubstaff \(found on this PC\)/ : /Hubstaff \(found on this Mac\)/);
   assert.match(text, /5 minutes \(usual for Hubstaff\)/);
 });
 
