@@ -48,6 +48,8 @@ The menu bar item shows today's active time, or a countdown when idle is near. I
 - today's active and idle time, keys and clicks
 - **What can my tracker see?**
 - **Stop popup** until you resume it, or stop it for 1 hour, 3 hours or until tomorrow; **Resume popup** turns it back on
+- **Count today from…** a time, like 8:15, when your tracker started later than stillhere, or from now at zero. What came
+  before is taken off today's time
 - change the idle time and sound
 
 ## One command
@@ -55,7 +57,7 @@ The menu bar item shows today's active time, or a countdown when idle is near. I
 You only need `stillhere`. After setup it shows your day and asks what you want to do: turn the popup off, change your answers or
 uninstall. After an update with `npm install -g stillhere`, run it once to start the new version.
 
-For scripts there are also `stillhere status`, `on`, `off 3h`, `uninstall`, and `line`, which prints one line for tmux, Starship or your
+For scripts there are also `stillhere status`, `on`, `off 3h`, `reset 8:15`, `uninstall`, and `line`, which prints one line for tmux, Starship or your
 own prompt. `stillhere --help` lists everything.
 
 To remove it completely, choose Uninstall first, then run `npm uninstall -g stillhere`. npm alone does not stop it.
@@ -93,7 +95,7 @@ tracker may count these times differently.
 - **It never clicks, types or moves the mouse for you.** It only reminds you.
 - **It sends nothing anywhere.** There are no network calls.
 - **It does not see what you type.** macOS gives it a number of key presses, not the keys. It asks for no permissions.
-- **It keeps only today's totals.** No app names, no history.
+- **It keeps only today's totals**, also as they were every 5 minutes so you can count from a later time. No app names, no earlier days.
 - **No admin password.** Everything is in `~/.stillhere`, plus `~/Library/LaunchAgents/stillhere.app.plist`, which starts it
   at login. In Claude Code's settings it changes only `statusLine`.
 - **You can check it.** The Mac program is built from the files in `mac/` with `scripts/build-app.sh`.

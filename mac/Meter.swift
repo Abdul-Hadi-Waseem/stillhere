@@ -28,10 +28,41 @@ struct Meter {
     else { day.active += awake }
   }
 
-  /// At the start of the app: the Mac was shut down since the last save. If only the app was stopped, nobody knows what happened.
+  /// At the start of the app: since the last save the Mac was shut down, or you were logged out. "Quit until next login" clears
+  /// `seen`, so that time is not counted.
   mutating func addShutdown(now: Double, boot: Double) {
-    if let seen = day.seen, boot > seen, now > seen { addAway(now - seen) }
+    if let seen = day.seen, now > seen { addAway(now - seen) }
     day.seen = now
+  }
+
+  /// Today's totals every 5 minutes, so that counting can start again from an earlier time.
+  mutating func mark(now: Double) {
+    if let last = day.marks?.last?.first, now - last < 300 { return }
+    day.marks = (day.marks ?? []) + [totals(at: now)]
+  }
+  private func totals(at time: Double) -> [Double] {
+    [time, day.active, day.idle, day.away ?? 0, Double(day.keys), Double(day.clicks)].map { $0.rounded() }
+  }
+
+  /// Counts today as if it began at `start`, for when your tracker started later than Stillhere. What came before is taken
+  /// off. Between two marks it is shared out evenly.
+  mutating func start(from start: Double, now: Double) {
+    let marks = (day.marks ?? []) + [totals(at: now)], start = min(start, now)
+    var base = [Double](repeating: 0, count: 6)   // nothing was counted before the first mark
+    if let next = marks.firstIndex(where: { $0[0] > start }), next > 0 {
+      let (a, b) = (marks[next - 1], marks[next]), share = (start - a[0]) / (b[0] - a[0])
+      base = zip(a, b).map { $0 + ($1 - $0) * share }
+    } else if marks.last![0] <= start {
+      base = marks.last!
+    }
+    let minus = { (value: Double, i: Int) in max(0, value - base[i]) }
+    day.active = minus(day.active, 1)
+    day.idle = minus(day.idle, 2)
+    day.away = minus(day.away ?? 0, 3)
+    day.keys = Int(minus(Double(day.keys), 4))
+    day.clicks = Int(minus(Double(day.clicks), 5))
+    day.marks = [[start, 0, 0, 0, 0, 0]] + marks.dropLast().filter { $0[0] > start }.map { m in m.indices.map { $0 == 0 ? m[0] : minus(m[$0], $0) } }
+    day.since = start
   }
 
   private mutating func addAway(_ seconds: Double) {

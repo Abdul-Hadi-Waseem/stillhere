@@ -29,6 +29,7 @@ You don't need the rest, but they are there:
   stillhere status      what is running, today's time and counts
   stillhere off [time]  popup off, until you turn it on or for a time: 30m, 3h, tomorrow
   stillhere on          popup on
+  stillhere reset [time]  count today from now, or from a time like 8:15 (when your tracker started later)
   stillhere line        one line of text, for tmux, Starship or your own prompt
   stillhere uninstall   remove everything and put your old status line back
 

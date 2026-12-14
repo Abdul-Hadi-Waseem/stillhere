@@ -17,6 +17,19 @@ export function formatLimit(limit) {
   return limit === 60 ? '1 minute' : `${limit / 60} minutes`;
 }
 
+/** `stillhere reset`: a time today, like 8:15, 8:15am or 20:30, in seconds since 1970. No time = now. */
+export function parseStart(text, now = new Date()) {
+  if (text === undefined) return Math.floor(now.getTime() / 1000);
+  const match = /^(\d{1,2})(?::(\d{2}))?\s*(am|pm)?$/i.exec(String(text).trim());
+  let [hours, minutes] = match ? [Number(match[1]), Number(match[2] ?? 0)] : [NaN, NaN];
+  const half = match?.[3]?.toLowerCase();
+  if (half && hours >= 1 && hours <= 12) hours = (hours % 12) + (half === 'pm' ? 12 : 0);
+  else if (half) hours = NaN;
+  const start = new Date(now.getFullYear(), now.getMonth(), now.getDate(), hours, minutes);
+  if (!(hours <= 23 && minutes <= 59 && start <= now)) throw new Error('Type a time from earlier today, like 8:15 or 8:15am.');
+  return Math.floor(start.getTime() / 1000);
+}
+
 /** When `stillhere off` ends, in seconds since 1970. 0 = until it is turned on. */
 export function parseOff(text, now = new Date()) {
   if (text === undefined) return 0;

@@ -9,7 +9,7 @@ import { DEFAULTS, ExitCode, HELP, INSTALL_DIR as dir, REPO, Sound, Use, VERSION
 import { install, readConfig, uninstall } from './install.js';
 import { appRunning, program } from './mac.js';
 import { askSetup } from './setup.js';
-import { formatLimit, parseLimit, parseOff } from './times.js';
+import { formatLimit, parseLimit, parseOff, parseStart } from './times.js';
 import { findTrackers, parseTracker } from './trackers.js';
 
 const ok = (text) => console.log(`  ${paint('green', '✔')} ${text}`);
@@ -83,6 +83,13 @@ function turnOff(time) {
   writeFileSync(join(dir, 'off'), String(end));
   console.log(end ? `popup off until ${new Date(end * 1000).toLocaleString([], { weekday: 'short', hour: 'numeric', minute: '2-digit' })}` : 'popup off');
 }
+/** The app owns today's totals, so it is asked to start counting again: it does that the moment it gets the link. */
+function startAt(at) {
+  if (!appRunning(dir)) throw new Error('Stillhere is not running. Run stillhere to start it, then try again.');
+  spawnSync('/usr/bin/open', ['-g', `stillhere://start?at=${at}`]);
+  const when = new Date(at * 1000).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+  console.log(`Counting today from ${when}. What came before is no longer in today's time.`);
+}
 function turnOn() {
   rmSync(join(dir, 'off'), { force: true });
   console.log('popup on');
@@ -91,6 +98,9 @@ async function runUninstall() {
   const restored = await uninstall({ dir });
   console.log(`stillhere is removed.${restored ? ' Your Claude Code status line is back to how it was.' : ''}\nTo remove the command too: npm uninstall -g stillhere`);
 }
+
+const chooseStart = () => choose({ input: process.stdin, output: process.stdout }, 'Count today from (type a time like 8:15)',
+  [{ label: 'Now, from zero', value: parseStart(undefined) }], 0, parseStart);
 
 /** `stillhere` once it is set up: the day so far, then what to do. The only command anyone has to remember. */
 async function runHome() {
@@ -107,6 +117,7 @@ async function runHome() {
     { label: 'Turn the popup off for 1 hour', value: () => turnOff('1h') },
     { label: 'Turn the popup off for 3 hours', value: () => turnOff('3h') },
     { label: 'Turn the popup off until I turn it on', value: () => turnOff() },
+    { label: 'Count today from a time (if your tracker started later)', value: async () => startAt(await chooseStart()) },
     { label: 'Change my answers (tracker, idle time, sound, Claude)', value: () => runSetup({}) },
     { label: 'Uninstall', value: runUninstall },
   ]);
@@ -124,7 +135,8 @@ async function main() {
   if (values.help) return console.log(HELP);
   if (values.version) return console.log(VERSION);
   if (process.platform !== 'darwin') throw new Error('stillhere works on macOS only.');
-  if (rest.length > (command === 'off' ? 1 : 0)) throw new UsageError(`Unexpected: ${rest.join(' ')}`);
+  if (command === 'reset' && rest.length) rest.splice(0, rest.length, rest.join(' '));   // 8:15 am
+  if (rest.length > (command === 'off' || command === 'reset' ? 1 : 0)) throw new UsageError(`Unexpected: ${rest.join(' ')}`);
 
   switch (command) {
     case undefined:
@@ -143,6 +155,9 @@ async function main() {
     case 'off':
       needSetup();
       return turnOff(rest[0]);
+    case 'reset':
+      needSetup();
+      return startAt(usage(parseStart, rest[0]));
     case 'uninstall':
       needSetup();
       return runUninstall();

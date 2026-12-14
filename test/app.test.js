@@ -70,12 +70,27 @@ test('active, idle and away: lid closed, short wake-ups, lock and shutdown', asy
   const save = (more) => writeFileSync(join(dir, 'today.json'), JSON.stringify({ ...today, ...more }));
   save({ seen: now - 3600 });
   assert.equal(replay(`${now} ${now - 60}`), 'active 3600 idle 900 away 3600 here', 'shut down for an hour');
-  assert.equal(replay(`${now} ${now - 7200}`), 'active 3600 idle 900 away 0 here', 'only the app was stopped');
+  assert.equal(replay(`${now} ${now - 7200}`), 'active 3600 idle 900 away 3600 here', 'logged out, so the app was not running');
+  save({ seen: undefined });
+  assert.equal(replay(`${now} ${now - 7200}`), 'active 3600 idle 900 away 0 here', 'after "Quit until next login" nobody knows');
   save({ active: 0, idle: 0 });
   assert.equal(replay('1 28800 50 0'), 'active 0 idle 0 away 0 away', 'the night does not count');
   save({ away: 3900 });
   assert.equal(line(5), 'StillHere │ app in front: Editor │ ▰▰▰▰▰▰▰▰▱▱ 80% active (1h00m), 15m idle, 1h05m away │ 🔔 popup on');
   assert.match(run(5, ['status']), /1h00m active · 15m idle · 1h05m away/);
+});
+
+test('count today from a later time, as the tracker does', async () => {
+  const { dir, env } = await installed();   // 3600 s active and 900 s idle so far
+  const replay = (...lines) => spawnSync(program(dir), ['replay'], { encoding: 'utf8', env, input: lines.join('\n') }).stdout.trim();
+  const today = JSON.parse(readFileSync(join(dir, 'today.json'), 'utf8'));
+  const t = Math.floor(Date.now() / 1000) - 7200;
+  writeFileSync(join(dir, 'today.json'), JSON.stringify({ ...today, marks: [[t, 0, 0, 0, 0, 0], [t + 3600, 2000, 500, 0, 0, 0]] }));
+  assert.equal(replay(`start ${t + 1800} ${t + 7200}`), 'active 2600 idle 650 away 0 here', 'half of the first hour is taken off');
+  assert.equal(replay(`start ${t + 3600} ${t + 7200}`), 'active 1600 idle 400 away 0 here');
+  assert.equal(replay(`start ${t + 7200} ${t + 7200}`), 'active 0 idle 0 away 0 here', 'from now: zero');
+  assert.equal(replay(`start ${t - 60} ${t + 7200}`), 'active 3600 idle 900 away 0 here', 'nothing was counted before');
+  assert.equal(replay(`start ${t + 3600} ${t + 7200}`, `start ${t + 5400} ${t + 7200}`), 'active 800 idle 200 away 0 here', 'twice');
 });
 
 test('the popup comes 25 s before the limit, and not while off', async () => {

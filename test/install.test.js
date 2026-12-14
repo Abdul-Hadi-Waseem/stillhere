@@ -4,7 +4,7 @@ import { join } from 'node:path';
 import { test } from 'node:test';
 import { findClaude, statusLineState } from '../src/claude.js';
 import { install, uninstall } from '../src/install.js';
-import { parseLimit, parseOff } from '../src/times.js';
+import { parseLimit, parseOff, parseStart } from '../src/times.js';
 import { findTrackers, parseTracker } from '../src/trackers.js';
 import { ANSWERS, fakeApps, fakeHome, fakeSystem } from './helpers.js';
 
@@ -120,4 +120,8 @@ test('times: idle time and how long the popup is off', () => {
   assert.equal(parseOff('3h', now), now.getTime() / 1000 + 3 * 3600);
   assert.equal(parseOff('tomorrow', now), new Date(2026, 1, 1).getTime() / 1000);
   for (const bad of ['soon', '5s', '30000h']) assert.throws(() => parseOff(bad, now), /how long/);
+  const at = (h, m) => new Date(2026, 0, 31, h, m).getTime() / 1000;
+  assert.equal(parseStart(undefined, now), at(14, 0));
+  assert.deepEqual(['8:15', '8:15am', ' 8:15 AM ', '12:30pm', '12am', '13:05', '1pm'].map((t) => parseStart(t, now)), [at(8, 15), at(8, 15), at(8, 15), at(12, 30), at(0, 0), at(13, 5), at(13, 0)]);
+  for (const bad of ['15:00', '3pm', '8:75', '24:00', '13pm', 'soon', '8.15']) assert.throws(() => parseStart(bad, now), /earlier today/);
 });

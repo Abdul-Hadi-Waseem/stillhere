@@ -3,6 +3,7 @@
 // StillHere status [--color]                  the view for `stillhere status`
 // StillHere should-ask                        yes or no, for tests
 // StillHere replay                            for tests: reads "awake asleep idle locked" per line, prints the totals
+//                                             ("now boot": the app starts; "start time now": count today from time)
 import AppKit
 
 let arguments = Array(CommandLine.arguments.dropFirst())
@@ -17,6 +18,7 @@ case "replay":
   var meter = Meter(day: Store.day())
   while let line = readLine() {
     let n = line.split(separator: " ").compactMap { Double($0) }
+    if line.hasPrefix("start") { meter.start(from: n[0], now: n[1]); continue }
     if n.count == 2 { meter.addShutdown(now: n[0], boot: n[1]) }
     if n.count == 4 { meter.add(awake: n[0], asleep: n[1], idle: n[2], locked: n[3] == 1, limit: Store.config().limit) }
   }

@@ -1,5 +1,5 @@
 // What is saved in ~/.stillhere: the answers from setup, today's totals, and whether the popup is off.
-// Only totals are kept. No app names, no history, nothing about what was typed.
+// Only totals are kept (today's, every 5 minutes). No app names, no days before today, nothing about what was typed.
 import Foundation
 
 struct Tracker: Codable { var name: String; var app: String? }   // app: its folder, when it could be found
@@ -17,7 +17,8 @@ struct Day: Codable {
   var keys = 0, clicks = 0
   var away: Double?    // seconds; missing in files from before 1.4.1, so it must stay optional
   var seen: Double?    // the last save (seconds since 1970), to find out how long the Mac was shut down
-  var since: Double?   // when counting began, on the first day only (seconds since 1970)
+  var since: Double?   // when counting began: on the first day, or the time chosen in "Count today from" (seconds since 1970)
+  var marks: [[Double]]?   // every 5 minutes: [time, active, idle, away, keys, clicks], see Meter.start
   static func today() -> String {
     let d = Calendar.current.dateComponents([.year, .month, .day], from: Date())
     return String(format: "%04d-%02d-%02d", d.year!, d.month!, d.day!)

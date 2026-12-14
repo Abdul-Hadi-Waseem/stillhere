@@ -10,6 +10,7 @@ final class App: NSObject, NSApplicationDelegate, NSMenuDelegate {
   private var ready = true   // one popup per quiet stretch
   private var item: NSStatusItem?, shown = ""
   private var card: NSHostingView<Card>?   // while a menu is open
+  private var picker: NSDatePicker?        // in "Count today from"
   private let popup = Popup(), chime = Chime()
 
   func applicationDidFinishLaunching(_ notification: Notification) {
@@ -26,8 +27,12 @@ final class App: NSObject, NSApplicationDelegate, NSMenuDelegate {
   }
 
   /// Clicks in the Claude Code status line: the bell opens stillhere://toggle, the rest stillhere://menu.
+  /// `stillhere reset` opens stillhere://start?at=<seconds since 1970>.
   func application(_ application: NSApplication, open urls: [URL]) {
     switch urls.first?.host {
+    case "start":
+      let at = urls.first.flatMap { URLComponents(url: $0, resolvingAgainstBaseURL: false)?.queryItems?.first { $0.name == "at" }?.value }
+      if let at = at.flatMap(Double.init) { start(from: Date(timeIntervalSince1970: at)) }
     case "toggle":
       if Store.offUntil() == nil { Store.turnOff(until: nil) } else { Store.turnOn() }
       tick()
@@ -51,6 +56,7 @@ final class App: NSObject, NSApplicationDelegate, NSMenuDelegate {
     }
     let now = snapshot()
     count(now)
+    meter.mark(now: Date().timeIntervalSince1970)
     if ticks % 10 == 0 { save() }
     ticks += 1
 
@@ -137,6 +143,11 @@ final class App: NSObject, NSApplicationDelegate, NSMenuDelegate {
         action("Until tomorrow") { Store.turnOff(until: Calendar.current.startOfDay(for: tomorrow)) },
       ]))
     }
+    menu.addItem(submenu("Count today from…", "clock.arrow.circlepath", [
+      info("If your tracker started later, count from then:"),
+      timePicker(),
+      action("Now, from zero") { [self] in start(from: Date()) },
+    ]))
     let limits = Set([120, 180, 300, 600, 1200, config.limit]).sorted()
     menu.addItem(submenu("Idle time", "hourglass", limits.map { limit in
       action(limit % 60 == 0 ? "\(limit / 60) minutes" : "\(limit) seconds", checked: limit == config.limit) { [self] in save { $0.limit = limit } }
@@ -170,6 +181,34 @@ final class App: NSObject, NSApplicationDelegate, NSMenuDelegate {
   }
 
   func menuDidClose(_ menu: NSMenu) { card = nil }
+
+  private func start(from date: Date) {
+    meter.start(from: max(date.timeIntervalSince1970, Calendar.current.startOfDay(for: Date()).timeIntervalSince1970), now: Date().timeIntervalSince1970)
+    save()
+    tick()
+  }
+  private func timePicker() -> NSMenuItem {
+    let picker = NSDatePicker()
+    picker.datePickerStyle = .textFieldAndStepper
+    picker.datePickerElements = .hourMinute
+    picker.minDate = Calendar.current.startOfDay(for: Date())
+    picker.maxDate = Date()
+    picker.dateValue = Date(timeIntervalSince1970: day.since ?? Date().timeIntervalSince1970)
+    self.picker = picker
+    let button = NSButton(title: "Count from this time", target: self, action: #selector(pickedTime))
+    let row = NSStackView(views: [picker, button])
+    row.edgeInsets = NSEdgeInsets(top: 4, left: 20, bottom: 4, right: 12)
+    row.frame.size = row.fittingSize
+    let item = NSMenuItem()
+    item.view = row
+    return item
+  }
+  @objc private func pickedTime(_ button: NSButton) {
+    var menu = button.enclosingMenuItem?.menu
+    while let parent = menu?.supermenu { menu = parent }
+    menu?.cancelTracking()
+    if let date = picker?.dateValue { start(from: date) }
+  }
 
   private func save(_ change: (inout Config) -> Void) {
     change(&config)
